@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>goalcast — جدول المباريات</title>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/mpegts.js@latest/dist/mpegts.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.compiled.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+:root{
+  --bg-main:#ffffff;
+  --surface-card:#ffffff;
+  --surface-soft:#faf7ff;
+  --match-blur-bg:rgba(168,85,247,0.065);
+  --match-blur-hover:rgba(168,85,247,0.12);
+  --text-main:#111827;
+  --text-muted:#6b7280;
+  --purple:#9333ea;
+  --purple-bright:#a855f7;
+  --purple-border:rgba(168,85,247,0.34);
+  --purple-border-strong:rgba(168,85,247,0.62);
+  --purple-shadow:0 8px 24px rgba(147,51,234,0.08);
+  --time-pill-bg:rgba(168,85,247,0.12);
+  --player-accent:#ffffff;
+  --player-accent-soft:rgba(255,255,255,0.28);
+}
+body.dark-theme{
+  --bg-main:#000000;
+  --surface-card:#09090d;
+  --surface-soft:#110d1a;
+  --match-blur-bg:rgba(168,85,247,0.10);
+  --match-blur-hover:rgba(168,85,247,0.17);
+  --text-main:#ffffff;
+  --text-muted:#9ca3af;
+  --purple-shadow:0 8px 24px rgba(147,51,234,0.18);
+  --time-pill-bg:rgba(168,85,247,0.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Tajawal',sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{
+  background:var(--bg-main);
+  color:var(--text-main);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background-color .22s ease,color .22s ease;
+  font-size:13px;
+}
+body{padding-bottom:26px}
+body.player-open{overflow:hidden;background:#000!important}
+
+/* الهيدر العلوي */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:11px 18px;
+  background:var(--bg-main);
+  position:sticky;
+  top:0;
+  z-index:1000;
+  border-bottom:1px solid var(--purple-border);
+  box-shadow:0 4px 18px rgba(147,51,234,0.07);
+}
+.logo{
+  font-size:17px;
+  font-weight:800;
+  color:var(--text-main);
+  letter-spacing:1.4px;
+  text-transform:lowercase;
+}
+.logo span{color:var(--purple-bright)}
+.header-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--surface-card);
+  border:1px solid var(--purple-border);
+  color:var(--text-main);
+  text-decoration:none;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+.icon-btn.tg-btn{
+  color:var(--purple);
+  background:var(--surface-soft);
+}
+.icon-btn:hover,.icon-btn:focus-visible{
+  border-color:var(--purple-bright);
+  background:var(--time-pill-bg);
+  outline:none;
+}
+.icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* شريط التاريخ والبحث */
+.top-toolbar{
+  max-width:1380px;
+  margin:12px auto 6px;
+  padding:0 18px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.date-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--surface-card);
+  border:1px solid var(--purple-border);
+  border-radius:14px;
+  padding:10px 14px;
+  box-shadow:var(--purple-shadow);
+}
+.date-info{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+}
+.date-main{font-size:12.5px;font-weight:800;color:var(--text-main)}
+.date-sub{font-size:10.5px;font-weight:700;color:var(--purple-bright)}
+.date-nav-btn{
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  border:1px solid var(--purple-border);
+  background:var(--surface-soft);
+  color:var(--text-main);
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.date-nav-btn:hover,.date-nav-btn:focus-visible{border-color:var(--purple-bright);outline:none}
+
+.search-box{display:none}
+.search-box.active{display:block}
+.search-input{
+  width:100%;
+  background:var(--surface-card);
+  border:1px solid var(--purple-border);
+  border-radius:12px;
+  padding:9px 13px;
+  color:var(--text-main);
+  font-size:12px;
+  outline:none;
+}
+.search-input:focus{border-color:var(--purple-bright)}
+
+/* حاوية البطولات والمباريات */
+.matches-container{
+  max-width:1380px;
+  margin:10px auto 18px;
+  padding:0 18px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.league-block{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.league-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--surface-soft);
+  border:1px solid var(--purple-border);
+  border-radius:12px;
+  padding:9px 14px;
+}
+.league-title-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.league-accent{
+  width:3.5px;
+  height:15px;
+  border-radius:4px;
+  background:var(--purple-bright);
+}
+.league-name{
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--text-main);
+}
+.league-badge{
+  font-size:10px;
+  font-weight:700;
+  color:var(--purple);
+  background:var(--time-pill-bg);
+  border:1px solid var(--purple-border);
+  padding:2px 8px;
+  border-radius:999px;
+}
+.league-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(330px,1fr));
+  gap:11px;
+}
+
+/* بطاقة المباراة */
+.match-card{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:12px;
+  background:var(--match-blur-bg);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--purple-border);
+  border-radius:16px;
+  padding:16px 15px;
+  min-height:82px;
+  box-shadow:var(--purple-shadow);
+  cursor:pointer;
+  transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease;
+}
+.match-card:hover,.match-card:active,.match-card:focus-visible{
+  transform:translateY(-2px);
+  border-color:var(--purple-border-strong);
+  background:var(--match-blur-hover);
+  box-shadow:0 0 0 2px rgba(168,85,247,0.22),0 10px 26px rgba(147,51,234,0.14);
+  outline:none;
+}
+
+.team-side{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.team-side.home{justify-content:flex-start}
+.team-side.away{justify-content:flex-end;text-align:left}
+
+.team-logo-box{
+  width:46px;
+  height:46px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  background:#ffffff;
+  border:1px solid rgba(168,85,247,0.28);
+  box-shadow:0 2px 8px rgba(147,51,234,0.08);
+  overflow:hidden;
+}
+.team-logo-box img{
+  width:40px;
+  height:40px;
+  object-fit:contain;
+  display:block;
+}
+.team-logo-box.is-shield{
+  background:transparent;
+  border:none;
+  box-shadow:none;
+  border-radius:0;
+  overflow:visible;
+}
+.team-logo-box.is-shield svg{
+  width:46px;
+  height:46px;
+  display:block;
+  filter:drop-shadow(0 3px 8px rgba(147,51,234,0.18));
+}
+.team-logo-box.is-hidden{display:none}
+
+.team-name{
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--text-main);
+  line-height:1.25;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.match-center{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-width:88px;
+}
+.match-time-pill{
+  background:var(--time-pill-bg);
+  border:1px solid var(--purple-border);
+  color:var(--text-main);
+  font-size:11.5px;
+  font-weight:800;
+  padding:4px 11px;
+  border-radius:999px;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.match-meta{
+  font-size:10px;
+  font-weight:700;
+  color:var(--purple-bright);
+  white-space:nowrap;
+}
+
+.site-credit-wrap{
+  max-width:1380px;
+  margin:14px auto 4px;
+  padding:0 18px;
+  text-align:center;
+}
+.site-credit{
+  font-size:9.5px;
+  font-weight:700;
+  color:var(--text-muted);
+  letter-spacing:0.6px;
+  opacity:0.8;
+}
+
+.empty-state{
+  text-align:center;
+  padding:34px 16px;
+  border:1px dashed var(--purple-border);
+  border-radius:14px;
+  color:var(--text-muted);
+  font-size:12px;
+  font-weight:700;
+}
+
+/* المشغل */
+#internal-player-modal{position:fixed;inset:0;width:100vw;height:100dvh;z-index:50000;display:none;background:#000!important;align-items:center;justify-content:center;overflow:hidden}
+#internal-player-modal.active{display:flex;background:#000!important}
+#internal-player-modal .player-wrapper{position:relative;width:100%;height:100%;background:#000!important;display:flex;align-items:center;justify-content:center}
+#internal-player-modal.gc-force-rotate .player-wrapper{width:100dvh;height:100vw;flex:none;transform:rotate(90deg)}
+#goalcast-video,#goalcast-html-frame{width:100%;height:100%;border:0;outline:0;background:#000!important;display:block;flex-shrink:0}
+#goalcast-video{color-scheme:dark;object-fit:contain;opacity:1;transition:none;transform:translateZ(0);backface-visibility:hidden}
+#goalcast-video.fit-stretch{object-fit:fill}
+#goalcast-html-frame{display:none;position:absolute;inset:0;z-index:50}
+#internal-player-modal.gc-html-mode #goalcast-video{display:none}
+#internal-player-modal.gc-html-mode #goalcast-html-frame{display:block}
+#internal-player-modal.gc-html-mode .gc-top-back-wrap{opacity:1;pointer-events:none}
+#internal-player-modal.gc-html-mode .gc-top-back-wrap>*{pointer-events:auto}
+#internal-player-modal.gc-html-mode .gc-bottom-dock{display:none!important}
+#goalcast-video::-webkit-media-controls,#goalcast-video::-webkit-media-controls-enclosure,#goalcast-video::-webkit-media-controls-panel,#goalcast-video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none!important}
+#player-loader,#player-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000!important;pointer-events:none}
+#player-loader{z-index:100;color:#ffffff;font-size:12px;font-weight:700}
+#player-loader .spinner{width:24px;height:24px;border:2px solid var(--player-accent-soft);border-top-color:var(--player-accent);border-radius:50%;animation:gc-spin .5s linear infinite}
+@keyframes gc-spin{to{transform:rotate(360deg)}}
+#player-error{z-index:110;display:none;padding:24px;text-align:center;pointer-events:auto}
+#player-error strong{color:#ffffff;font-size:14px;font-weight:800}
+#player-error span{color:#e5e7eb;font-size:11.5px}
+.gc-open-ext-btn{margin-top:6px;padding:7px 14px;border-radius:999px;background:#ffffff;color:#000000;border:none;font-size:11px;font-weight:800;cursor:pointer}
+.gc-top-back-wrap{position:absolute;top:max(12px,env(safe-area-inset-top,12px));right:max(14px,env(safe-area-inset-right,14px));left:max(14px,env(safe-area-inset-left,14px));z-index:125;display:flex;align-items:center;justify-content:space-between;opacity:0;pointer-events:none;transition:opacity .22s ease}
+#internal-player-modal.gc-controls-visible .gc-top-back-wrap,#internal-player-modal.gc-has-error .gc-top-back-wrap,#internal-player-modal.gc-controls-visible .gc-bottom-dock,#internal-player-modal.gc-has-error .gc-bottom-dock{opacity:1;pointer-events:auto}
+.gc-top-arrow-btn{width:38px;height:38px;background:transparent;border:none!important;outline:none;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.gc-top-arrow-btn svg{width:22px;height:22px;display:block}
+.gc-match-banner-title{color:#ffffff;font-size:11.5px;font-weight:800;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.35);padding:5px 12px;border-radius:999px;backdrop-filter:blur(8px)}
+.gc-bottom-dock{position:absolute;z-index:120;left:max(14px,env(safe-area-inset-left,14px));right:max(14px,env(safe-area-inset-right,14px));bottom:max(14px,env(safe-area-inset-bottom,14px));padding:8px 10px;background:transparent;border:none!important;opacity:0;pointer-events:none;transition:opacity .22s ease}
+.gc-buttons-bar{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.5vw,26px);margin-bottom:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.gc-buttons-bar::-webkit-scrollbar{display:none}
+.gc-ctrl-btn{width:36px;height:36px;flex-shrink:0;background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.gc-ctrl-btn:hover,.gc-ctrl-btn:focus-visible,.gc-ctrl-btn.is-active,.gc-top-arrow-btn:hover,.gc-top-arrow-btn:focus-visible{color:var(--player-accent);opacity:.82;border:none!important;outline:none!important}
+.gc-ctrl-btn svg{width:22px;height:22px;display:block}
+.gc-seek-num{position:absolute;font-size:7.5px;font-weight:900;line-height:1;top:56%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.gc-timeline-wrap{display:flex;align-items:center;gap:10px;width:100%;direction:ltr;opacity:1;transition:opacity .25s ease}
+.gc-timeline-wrap.gc-time-hidden{opacity:0;pointer-events:none}
+.gc-time-label{font-size:10.5px;font-weight:800;color:#ffffff;letter-spacing:.8px;white-space:nowrap;user-select:none;font-variant-numeric:tabular-nums}
+.gc-scrubber{position:relative;flex:1;height:14px;display:flex;align-items:center;cursor:pointer}
+.gc-scrubber-track{width:100%;height:3px;background:rgba(255,255,255,.28);border-radius:999px;overflow:hidden}
+.gc-scrubber-fill{width:100%;height:100%;background:var(--player-accent)}
+.gc-mini-popover{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(12,12,14,0.94);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.45);box-shadow:0 8px 28px rgba(255,255,255,0.12);border-radius:12px;padding:8px 10px;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:92vw;z-index:140}
+.gc-mini-popover.open{display:flex}
+.gc-pop-option{padding:6px 12px;border-radius:8px;font-size:11px;font-weight:800;background:#111114;border:1px solid rgba(255,255,255,0.35);color:#ffffff;cursor:pointer}
+.gc-pop-option.active,.gc-pop-option:hover{background:#ffffff;border-color:#ffffff;color:#000000}
+
+@media (max-width:480px){
+  .league-grid{grid-template-columns:1fr}
+  .match-card{padding:14px 10px;gap:7px;min-height:76px}
+  .team-name{font-size:11.5px}
+  .team-logo-box{width:40px;height:40px}
+  .team-logo-box img{width:34px;height:34px}
+  .team-logo-box.is-shield svg{width:40px;height:40px}
+  .match-center{min-width:80px}
+  .match-time-pill{font-size:11px;padding:4px 9px}
+}
+</style>
+</head>
+<body>
+
+<!-- المشغل -->
+<div id="internal-player-modal">
+<div class="player-wrapper">
+<video id="goalcast-video" playsinline webkit-playsinline autoplay preload="auto"></video>
+<iframe id="goalcast-html-frame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope" allowfullscreen webkitallowfullscreen mozallowfullscreen referrerpolicy="no-referrer"></iframe>
+<div id="player-loader"><div class="spinner"></div><span>جاري التحميل</span></div>
+<div id="player-error">
+  <strong id="player-error-title">تعذر تشغيل البث</strong>
+  <span id="player-error-message">قد يكون المصدر متوقفاً أو محجوباً أو يواجه ضغطاً على السيرفر.</span>
+  <button type="button" class="gc-open-ext-btn" id="gc-open-ext-btn">فتح الرابط مباشرة</button>
+</div>
+<div class="gc-top-back-wrap">
+<button type="button" class="gc-top-arrow-btn" id="gc-top-back-btn" aria-label="خروج إلى الجدول">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="7" x2="7" y2="17"></line><polyline points="17 17 7 17 7 7"></polyline></svg>
+</button>
+<span class="gc-match-banner-title" id="gc-player-title">البث المباشر</span>
+</div>
+<div class="gc-mini-popover" id="gc-popover"></div>
+<div class="gc-bottom-dock">
+<div class="gc-buttons-bar">
+<button type="button" class="gc-ctrl-btn" id="gc-rew-10" aria-label="رجوع 10 ثوانٍ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg><span class="gc-seek-num">10</span></button>
+<button type="button" class="gc-ctrl-btn" id="gc-play" aria-label="تشغيل أو إيقاف مؤقت"><svg id="gc-play-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg></button>
+<button type="button" class="gc-ctrl-btn" id="gc-fwd-10" aria-label="تقديم 10 ثوانٍ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="gc-seek-num">10</span></button>
+<button type="button" class="gc-ctrl-btn" id="gc-link-btn" aria-label="إعادة اتصال البث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button>
+<button type="button" class="gc-ctrl-btn" id="gc-cast-btn" aria-label="إرسال إلى شاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"></path><line x1="2" y1="20" x2="2.01" y2="20"></line></svg></button>
+<button type="button" class="gc-ctrl-btn" id="gc-mute-btn" aria-label="كتم أو تشغيل الصوت"><svg id="gc-mute-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button>
+<button type="button" class="gc-ctrl-btn" id="gc-settings-btn" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c-.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"></path></svg></button>
+<button type="button" class="gc-ctrl-btn" id="gc-speed-btn" aria-label="سرعة التشغيل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg></button>
+<button type="button" class="gc-ctrl-btn" id="gc-fit-btn" aria-label="تمديد الصورة أو إرجاعها لطبيعتها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M7 9h2v2H7z"></path></svg></button>
+<button type="button" class="gc-ctrl-btn" id="gc-fullscreen-btn" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg></button>
+<button type="button" class="gc-ctrl-btn" id="gc-pip-btn" aria-label="تدوير الشاشة أفقي أو عمودي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor"></rect></svg></button>
+</div>
+<div class="gc-timeline-wrap" id="gc-timeline-wrap">
+<span class="gc-time-label" id="gc-time-current">00:00</span>
+<div class="gc-scrubber" id="gc-scrubber"><div class="gc-scrubber-track"><div class="gc-scrubber-fill" id="gc-scrubber-fill"></div></div></div>
+<span class="gc-time-label" id="gc-time-total">LIVE</span>
+</div>
+</div>
+</div>
+</div>
+
+<header>
+  <div class="logo">goal<span>cast</span></div>
+  <div class="header-actions">
+    <a href="https://t.me/alitv11" target="_blank" rel="noopener noreferrer" class="icon-btn tg-btn" aria-label="قناة التليجرام" title="قناة التليجرام">
+      <svg viewBox="0 0 24 24"><path d="M21.5 3.5L2.5 10.8c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 11.3-7.1c.5-.3 1-.1.6.2l-9.2 8.3-.3 5c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3.2-15.1c.3-1.3-.5-1.9-1.5-1.7z"></path></svg>
+    </a>
+    <button type="button" class="icon-btn" onclick="toggleSearch()" aria-label="بحث" title="بحث">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    </button>
+    <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="تبديل الخلفية" title="تبديل الخلفية">
+      <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+    </button>
+  </div>
+</header>
+
+<div class="top-toolbar">
+  <div class="date-bar">
+    <button type="button" class="date-nav-btn" onclick="changeDay(-1)" aria-label="اليوم السابق">‹</button>
+    <div class="date-info">
+      <span class="date-main" id="currentDateLabel">الأحد، 13 ديسمبر 2026</span>
+      <span class="date-sub">اضغط على أي مباراة لفتح البث المباشر</span>
+    </div>
+    <button type="button" class="date-nav-btn" onclick="changeDay(1)" aria-label="اليوم التالي">›</button>
+  </div>
+  <div class="search-box" id="searchBox">
+    <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن فريق أو بطولة..." oninput="renderMatches()">
+  </div>
+</div>
+
+<main class="matches-container" id="matchesContainer"></main>
+
+<div class="site-credit-wrap">
+  <span class="site-credit">Alifadel 2026</span>
+</div>
+
+<script>
+const SERIE_A_STREAM_1 = 'https://wil13.wildtopaz.shop/tlatash/epcgdwryethp/index.html';
+const SERIE_A_STREAM_2 = 'https://van23.vantadexi.shop/alwanhd/dkevwedtsstb/index.html';
+const SERIE_A_STREAM_3 = 'https://van23.vantadexi.shop/alwanhd/dkevwedtsstb/index.html';
+const IRAQ_SPORTS_STREAM = 'https://dat13.dataengine.cyou/tlatash2/pxybdwfhbuwn/index.html';
+const STREAM_BEIN1 = 'https://ameditv.ai.studio/api/proxy?url=https://2cdn.syria-player.info/proxy.php?stream=live/bein1.m3u8';
+const STREAM_BEIN2 = 'https://ameditv.ai.studio/api/proxy?url=https://2cdn.syria-player.info/proxy.php?stream=live/bein2.m3u8';
+const STREAM_BEIN4 = 'https://ameditv.ai.studio/api/proxy?url=https://2cdn.syria-player.info/proxy.php?stream=live/bein4.m3u8';
+const STREAM_BEIN5 = 'https://ameditv.ai.studio/api/proxy?url=https://2cdn.syria-player.info/proxy.php?stream=live/bein5.m3u8';
+
+// تصميم دروع الزوراء وأربيل وبقية الدروع العراقية
+const SHIELD_CRESTS = {
+  'الزوراء': { top: '#7e22ce', accent: '#c084fc', body: '#faf7ff', border: '#9333ea', text: '#581c87', label: 'الزوراء' },
+  'أربيل':   { top: '#6b21a8', accent: '#e9d5ff', body: '#ffffff', border: '#7e22ce', text: '#3b0764', label: 'أربيل' },
+  'نوروز':   { top: '#9333ea', accent: '#f3e8ff', body: '#faf7ff', border: '#6b21a8', text: '#4c1d95', label: 'نوروز' },
+  'النفط':   { top: '#581c87', accent: '#d8b4fe', body: '#f3e8ff', border: '#7e22ce', text: '#4c1d95', label: 'النفط' }
+};
+
+const LOGOS = {
+  'أرسنال': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/4us2nCgl6kgZc0t3hpW75Q_500x500.png',
+  'بورنموث': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/IcOt-hrK04B-RlRwI3R0yA_500x500.png',
+  'برايتون': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/EKIe0e-ZIphOcfQAwsuEEQ_500x500.png',
+  'إيفرتون': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/C3J47ea36cMBc4XPbp9aaA_500x500.png',
+  'سندرلاند': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/CQFeTfHrtxqgr3VKWtTwfA_500x500.png',
+  'نوتينغهام فورست': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Zr6FbE-8pDH7UBpWCO8U9A_500x500.png',
+  'كوفنتري سيتي': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/KHpmY4tIwqiutl8Cfl0MAw_500x500.png',
+  'أستون فيلا': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/uyNNelfnFvCEnsLrUL-j2Q_500x500.png',
+  'كريستال بالاس': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/8piQOzndGmApKYTcvyN9vA_500x500.png',
+  'مانشستر يونايتد': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/udQ6ns69PctCv143h-GeYw_500x500.png',
+  'ريال مدريد': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Th4fAVAZeCJWRcKoLW7koA_500x500.png',
+  'أوساسونا': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/pk-hNCNpGM_JDoHHvLVF-Q_500x500.png',
+  'لاتسيو': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/VCmS5WyitnqY3ECAr0UYGw_500x500.png',
+  'روما': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/BQdP4jUBFJfG7U_JBsFIMg_500x500.png',
+  'إنتر ميلان': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/l2-icwsMhIvsbRw8AwC1yg_500x500.png',
+  'تورينو': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/ovE3HSEx4GWXkW8GU7KVhA_500x500.png',
+  'نابولي': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/ueX_32AIja-hLmJSHpUuFg_500x500.png',
+  'ميلان': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/0E1JciuKLW0EbG48I5cFRQ_500x500.png'
+};
+
+const SCHEDULE_DATA = {
+  '2026-12-13': [
+    {
+      league: 'الدوري الإسباني',
+      tag: 'الجولة 16',
+      matches: [
+        { home: 'ريال مدريد', away: 'أوساسونا', time: '11:00 م', status: 'بث مباشر', streamUrl: STREAM_BEIN2 }
+      ]
+    },
+    {
+      league: 'دوري نجوم العراق',
+      tag: 'الجولة 17',
+      matches: [
+        { home: 'الزوراء', away: 'نوروز', time: '04:15 م', status: 'شاهد البث', streamUrl: IRAQ_SPORTS_STREAM },
+        { home: 'أربيل', away: 'النفط', time: '06:30 م', status: 'شاهد البث', streamUrl: IRAQ_SPORTS_STREAM }
+      ]
+    },
+    {
+      league: 'الدوري الإنجليزي الممتاز',
+      tag: 'الجولة 17',
+      matches: [
+        { home: 'أرسنال', away: 'بورنموث', time: '05:00 م', status: 'بث مباشر', streamUrl: STREAM_BEIN1 },
+        { home: 'برايتون', away: 'إيفرتون', time: '05:00 م', status: 'بث مباشر', streamUrl: STREAM_BEIN4 },
+        { home: 'سندرلاند', away: 'نوتينغهام فورست', time: '05:00 م', status: 'بث مباشر', streamUrl: STREAM_BEIN5 },
+        { home: 'كوفنتري سيتي', away: 'أستون فيلا', time: '07:30 م', status: 'بث مباشر', streamUrl: STREAM_BEIN1 },
+        { home: 'كريستال بالاس', away: 'مانشستر يونايتد', time: '10:00 م', status: 'بث مباشر', streamUrl: STREAM_BEIN1 }
+      ]
+    },
+    {
+      league: 'الدوري الإيطالي',
+      tag: 'الجولة 15',
+      matches: [
+        { home: 'لاتسيو', away: 'روما', time: '02:30 م', status: 'بث مباشر', streamUrl: SERIE_A_STREAM_1 },
+        { home: 'إنتر ميلان', away: 'تورينو', time: '05:00 م', status: 'بث مباشر', streamUrl: SERIE_A_STREAM_2 },
+        { home: 'نابولي', away: 'ميلان', time: '10:45 م', status: 'بث مباشر', streamUrl: SERIE_A_STREAM_3 }
+      ]
+    }
+  ]
+};
+
+const DAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+let activeDate = new Date(2026, 11, 13);
+
+function formatDateKey(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatArabicDate(d){
+  return `${DAYS_AR[d.getDay()]}، ${d.getDate()} ${MONTHS_AR[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function buildShieldSvg(name){
+  const s = SHIELD_CRESTS[name] || { top: '#7e22ce', accent: '#c084fc', body: '#faf7ff', border: '#9333ea', text: '#581c87', label: name };
+  const clipId = `shield-${name.replace(/\s+/g, '-')}`;
+  return `
+    <svg viewBox="0 0 64 74" aria-hidden="true">
+      <defs>
+        <clipPath id="${clipId}">
+          <path d="M32 3 L58 13 V34 C58 51 46.5 63.5 32 70.5 C17.5 63.5 6 51 6 34 V13 Z"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#${clipId})">
+        <rect x="0" y="0" width="64" height="74" fill="${s.body}"/>
+        <rect x="0" y="0" width="64" height="23" fill="${s.top}"/>
+        <rect x="0" y="23" width="64" height="3" fill="${s.accent}"/>
+      </g>
+      <path d="M32 3 L58 13 V34 C58 51 46.5 63.5 32 70.5 C17.5 63.5 6 51 6 34 V13 Z" fill="none" stroke="${s.border}" stroke-width="2.6"/>
+      <text x="32" y="45" text-anchor="middle" fill="${s.text}" font-family="Tajawal, sans-serif" font-size="11.5" font-weight="900">${s.label}</text>
+    </svg>
+  `;
+}
+
+function renderTeamSide(name, sideClass){
+  let logoHtml = '';
+  if(SHIELD_CRESTS[name]){
+    logoHtml = `<div class="team-logo-box is-shield">${buildShieldSvg(name)}</div>`;
+  }else if(LOGOS[name]){
+    logoHtml = `<div class="team-logo-box"><img src="${LOGOS[name]}" alt="${name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-hidden')"></div>`;
+  }
+
+  return `
+    <div class="team-side ${sideClass}">
+      ${sideClass === 'home' ? `${logoHtml}<span class="team-name">${name}</span>` : `<span class="team-name">${name}</span>${logoHtml}`}
+    </div>
+  `;
+}
+
+function escapeAttr(str){
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function renderMatches(){
+  document.getElementById('currentDateLabel').textContent = formatArabicDate(activeDate);
+  const key = formatDateKey(activeDate);
+  const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+  const container = document.getElementById('matchesContainer');
+  const groups = SCHEDULE_DATA[key] || [];
+
+  const filteredGroups = groups
+    .map(g => ({
+      ...g,
+      matches: g.matches.filter(m =>
+        !q ||
+        m.home.toLowerCase().includes(q) ||
+        m.away.toLowerCase().includes(q) ||
+        g.league.toLowerCase().includes(q)
+      )
+    }))
+    .filter(g => g.matches.length > 0);
+
+  if(!filteredGroups.length){
+    container.innerHTML = `<div class="empty-state">لا توجد مباريات مطابقة في البطولات المحددة لهذا التاريخ.</div>`;
+    return;
+  }
+
+  container.innerHTML = filteredGroups.map(group => `
+    <section class="league-block">
+      <div class="league-header">
+        <div class="league-title-wrap">
+          <span class="league-accent"></span>
+          <h2 class="league-name">${group.league}</h2>
+        </div>
+        <span class="league-badge">${group.tag}</span>
+      </div>
+      <div class="league-grid">
+        ${group.matches.map(m => {
+          const matchTitle = `${m.home} × ${m.away}`;
+          return `
+          <article class="match-card" role="button" tabindex="0"
+            data-url="${escapeAttr(m.streamUrl)}"
+            data-title="${escapeAttr(matchTitle)}">
+            ${renderTeamSide(m.home, 'home')}
+            <div class="match-center">
+              <span class="match-time-pill">${m.time}</span>
+              <span class="match-meta">${m.status}</span>
+            </div>
+            ${renderTeamSide(m.away, 'away')}
+          </article>`;
+        }).join('')}
+      </div>
+    </section>
+  `).join('');
+}
+
+function changeDay(offset){
+  activeDate = new Date(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate() + offset);
+  renderMatches();
+}
+
+function toggleSearch(){
+  const box = document.getElementById('searchBox');
+  box.classList.toggle('active');
+  if(box.classList.contains('active')) document.getElementById('searchInput').focus();
+  else {
+    document.getElementById('searchInput').value = '';
+    renderMatches();
+  }
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('dark-theme');
+  const isDark = document.body.classList.contains('dark-theme');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', isDark ? '#000000' : '#ffffff');
+}
+
+document.addEventListener('keydown', e => {
+  if(document.getElementById('internal-player-modal').classList.contains('active')) return;
+  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) return;
+  const cards = Array.from(document.querySelectorAll('.match-card'));
+  if(!cards.length) return;
+  const idx = cards.indexOf(document.activeElement);
+  if(idx === -1){
+    e.preventDefault();
+    cards[0].focus();
+    return;
+  }
+  e.preventDefault();
+  const step = (e.key === 'ArrowDown' || e.key === 'ArrowLeft') ? 1 : -1;
+  const next = Math.min(cards.length - 1, Math.max(0, idx + step));
+  cards[next].focus();
+});
+
+// =========================================================================
+// المشغل الشامل لجميع الصيغ (HLS / DASH-MPD / MPEGTS-FLV / Direct / PHP / HTML)
+// =========================================================================
+let hlsInst=null,mpegtsInst=null,shakaInst=null,activeProbeController=null;
+let hideTimer=null,timeHideTimer=null,stageTimeoutTimer=null,audioOnlyTimer=null,stallWatchTimer=null,clockTimer=null,htmlCheckTimer=null;
+let activeStream={url:'',name:''},popoverMode=null,pushedPlayerState=false,manualLandscape=false;
+let streamStartTime=0,lastProgressTime=0,lastObservedCurrentTime=-1,lastStallTime=0,stallCount=0,activeLoadId=0;
+let shakaPolyfilled=false,currentIsAudioOnly=false;
+
+const $=id=>document.getElementById(id);
+const isTvEnvironment=()=>window.innerWidth>=1024&&window.innerWidth>window.innerHeight;
+const PROBE_CACHE=new Map();
+const PROBE_CACHE_TTL=5*60*1000;
+
+const BUFFER_PROFILES={
+  high:{
+    label:'بفر عالي (مستقر)',
+    hlsMaxBuffer:90,
+    hlsMaxMaxBuffer:180,
+    hlsMaxSize:260*1000*1000,
+    hlsBackBuffer:30,
+    liveSync:4,
+    liveMaxLatency:16,
+    shakaGoal:60,
+    shakaRebuffer:2,
+    shakaBehind:30,
+    stashKb:512
+  },
+  fast:{
+    label:'بث سريع',
+    hlsMaxBuffer:25,
+    hlsMaxMaxBuffer:45,
+    hlsMaxSize:90*1000*1000,
+    hlsBackBuffer:10,
+    liveSync:3,
+    liveMaxLatency:10,
+    shakaGoal:15,
+    shakaRebuffer:1,
+    shakaBehind:15,
+    stashKb:256
+  }
+};
+
+const getBufferMode=()=>{
+  try{return localStorage.getItem('gc_buffer_mode')==='fast'?'fast':'high'}catch(_){return 'high'}
+};
+const setBufferMode=mode=>{
+  try{localStorage.setItem('gc_buffer_mode',mode==='fast'?'fast':'high')}catch(_){}
+};
+const getBufferProfile=()=>BUFFER_PROFILES[getBufferMode()]||BUFFER_PROFILES.high;
+
+const preconnectScheduleDomains=()=>{
+  try{
+    const origins=new Set();
+    Object.values(SCHEDULE_DATA||{}).forEach(groups=>{
+      (groups||[]).forEach(g=>{
+        (g.matches||[]).forEach(m=>{
+          try{
+            const u=new URL(m.streamUrl);
+            if(u.protocol==='http:'||u.protocol==='https:')origins.add(u.origin);
+          }catch(_){}
+        });
+      });
+    });
+    origins.forEach(origin=>{
+      const l=document.createElement('link');
+      l.rel='preconnect';
+      l.href=origin;
+      l.crossOrigin='anonymous';
+      document.head.appendChild(l);
+    });
+  }catch(_){}
+};
+
+const normalizeStreamInput=raw=>{
+  let u=(raw||'').trim();
+  if(!u)return '';
+  const iframeMatch=u.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+  if(iframeMatch&&iframeMatch[1])u=iframeMatch[1].trim();
+  if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(u)){
+    if(u.startsWith('//')){
+      const proto=(window.location.protocol==='http:'||window.location.protocol==='https:')?window.location.protocol:'https:';
+      u=proto+u;
+    }else if(/^(\/|\.\/|\.\.\/)/.test(u)&&(window.location.protocol==='http:'||window.location.protocol==='https:')){
+      try{u=new URL(u,window.location.href).href}catch(_){}
+    }else{
+      u='https://'+u;
+    }
+  }
+  return u;
+};
+
+const classifyByUrl=u=>{
+  if(!u)return 'ambiguous';
+  let pathname='',search='';
+  try{
+    const parsed=new URL(u);
+    pathname=parsed.pathname.toLowerCase();
+    search=decodeURIComponent(parsed.search).toLowerCase();
+  }catch(_){
+    const clean=u.toLowerCase().split('#')[0];
+    const qIdx=clean.indexOf('?');
+    pathname=qIdx>=0?clean.slice(0,qIdx):clean;
+    search=qIdx>=0?clean.slice(qIdx):'';
+  }
+  if(/\.m3u8$/.test(pathname)||/\.m3u8([&?#]|$)/.test(search)||/[?&](format|type|output|ext|stream)=?(m3u8|hls)(&|$)/.test(search))return 'hls';
+  if(/\.(mpd|mbd)$/.test(pathname)||/\.(mpd|mbd)([&?#]|$)/.test(search)||/[?&](format|type|output|ext|stream)=?(mpd|mbd|dash)(&|$)/.test(search))return 'shaka';
+  if(/\.flv$/.test(pathname)||/\.flv([&?#]|$)/.test(search)||/[?&](format|type|output|ext|stream)=?flv(&|$)/.test(search))return 'flv';
+  if(/\.m2ts$/.test(pathname)||/\.m2ts([&?#]|$)/.test(search))return 'm2ts';
+  if(/\.ts$/.test(pathname)||/\.ts([&?#]|$)/.test(search)||/[?&](format|type|output|ext|stream)=?(ts|mpegts)(&|$)/.test(search))return 'mpegts';
+  if(/\.(mp4|m4v|webm|mov|mkv|ogv|3gp)$/.test(pathname)||/\.(mp4|m4v|webm|mov|mkv|ogv|3gp)([&?#]|$)/.test(search)||/[?&](format|type|output|ext)=?(mp4|webm|mkv)(&|$)/.test(search))return 'native';
+  if(/\.(mp3|aac|m4a|ogg|opus|wav|flac)$/.test(pathname))return 'audio';
+  return 'ambiguous';
+};
+
+const extractFirstM3uStream=(text,baseUrl)=>{
+  const lines=(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  for(const line of lines){
+    if(line.startsWith('#'))continue;
+    try{return new URL(line,baseUrl).href}catch(_){return line}
+  }
+  return '';
+};
+
+const probeStream=async(u,loadId)=>{
+  const cached=PROBE_CACHE.get(u);
+  if(cached&&Date.now()-cached.ts<PROBE_CACHE_TTL)return cached;
+
+  if(activeProbeController){try{activeProbeController.abort()}catch(_){}}
+  const controller=new AbortController();
+  activeProbeController=controller;
+  const timer=setTimeout(()=>{try{controller.abort()}catch(_){}},1800);
+
+  const saveAndReturn=result=>{
+    if(result){
+      const entry={...result,ts:Date.now()};
+      PROBE_CACHE.set(u,entry);
+      return entry;
+    }
+    return null;
+  };
+
+  try{
+    const resp=await fetch(u,{method:'GET',signal:controller.signal,redirect:'follow'});
+    if(loadId!==activeLoadId){try{controller.abort()}catch(_){}return null}
+
+    const resolvedUrl=resp.url||u;
+    const urlKind=classifyByUrl(resolvedUrl);
+    if(urlKind!=='ambiguous'){
+      try{controller.abort()}catch(_){}
+      return saveAndReturn({kind:urlKind,resolvedUrl});
+    }
+
+    const ct=(resp.headers.get('content-type')||'').toLowerCase();
+    if(ct.includes('mpegurl')){
+      try{controller.abort()}catch(_){}
+      return saveAndReturn({kind:'hls',resolvedUrl});
+    }
+    if(ct.includes('dash+xml')){
+      try{controller.abort()}catch(_){}
+      return saveAndReturn({kind:'shaka',resolvedUrl});
+    }
+    if(ct.includes('mp2t')){
+      try{controller.abort()}catch(_){}
+      return saveAndReturn({kind:'mpegts',resolvedUrl});
+    }
+    if(ct.includes('x-flv')||ct.includes('/flv')){
+      try{controller.abort()}catch(_){}
+      return saveAndReturn({kind:'flv',resolvedUrl});
+    }
+    if(ct.startsWith('audio/')){
+      try{controller.abort()}catch(_){}
+      return saveAndReturn({kind:'audio',resolvedUrl});
+    }
+    if(ct.startsWith('video/')){
+      try{controller.abort()}catch(_){}
+      return saveAndReturn({kind:'native',resolvedUrl});
+    }
+
+    if(resp.body&&resp.body.getReader){
+      const reader=resp.body.getReader();
+      const {value}=await reader.read();
+      try{controller.abort()}catch(_){}
+      if(loadId!==activeLoadId)return null;
+      if(value&&value.length){
+        if(value.length>=3&&value[0]===0x46&&value[1]===0x4C&&value[2]===0x56){
+          return saveAndReturn({kind:'flv',resolvedUrl});
+        }
+        if(value[0]===0x47&&((value.length>=189&&value[188]===0x47)||(value.length>=377&&value[376]===0x47))){
+          return saveAndReturn({kind:'mpegts',resolvedUrl});
+        }
+        if(value.length>=8&&value[4]===0x66&&value[5]===0x74&&value[6]===0x79&&value[7]===0x70){
+          return saveAndReturn({kind:'native',resolvedUrl});
+        }
+        if(value.length>=4&&value[0]===0x1A&&value[1]===0x45&&value[2]===0xDF&&value[3]===0xA3){
+          return saveAndReturn({kind:'native',resolvedUrl});
+        }
+        const text=new TextDecoder('utf-8',{fatal:false}).decode(value.slice(0,2048)).replace(/^\uFEFF/,'');
+        const trimmed=text.trimStart();
+        if(trimmed.startsWith('#EXTM3U')||/^#EXTM3U/m.test(trimmed.slice(0,200))){
+          if(/#EXT-X-/i.test(text)){
+            return saveAndReturn({kind:'hls',resolvedUrl});
+          }
+          const innerUrl=extractFirstM3uStream(text,resolvedUrl);
+          if(innerUrl&&innerUrl!==resolvedUrl){
+            const innerKind=classifyByUrl(innerUrl);
+            return saveAndReturn({kind:innerKind==='ambiguous'?'hls':innerKind,resolvedUrl:innerUrl});
+          }
+          return saveAndReturn({kind:'hls',resolvedUrl});
+        }
+        if(/<MPD[\s>]/i.test(trimmed)){
+          return saveAndReturn({kind:'shaka',resolvedUrl});
+        }
+        if(/^(<!doctype|<html|<head|<body|<script|<iframe)/i.test(trimmed)){
+          return saveAndReturn({kind:'html',resolvedUrl});
+        }
+      }
+    }
+    if(ct.includes('text/html')||ct.includes('application/xhtml')){
+      try{controller.abort()}catch(_){}
+      return saveAndReturn({kind:'html',resolvedUrl});
+    }
+    try{controller.abort()}catch(_){}
+    return null;
+  }catch(_){
+    return null;
+  }finally{
+    clearTimeout(timer);
+    if(activeProbeController===controller)activeProbeController=null;
+  }
+};
+
+const buildStages=(u,kind)=>{
+  const canHls=Boolean(window.Hls&&Hls.isSupported());
+  const canShaka=Boolean(window.shaka&&shaka.Player.isBrowserSupported());
+  const canMpegts=Boolean(window.mpegts&&mpegts.getFeatureList()?.mseLivePlayback);
+  const stages=[];
+  const push=mode=>{if(!stages.includes(mode))stages.push(mode)};
+
+  if(kind==='html'){
+    push('html');
+    return stages;
+  }
+  if(kind==='hls'){
+    if(canHls)push('hls');
+    push('native');
+    push('html');
+    return stages;
+  }
+  if(kind==='shaka'){
+    if(canShaka)push('shaka');
+    push('native');
+    push('html');
+    return stages;
+  }
+  if(kind==='flv'||kind==='m2ts'||kind==='mpegts'){
+    if(canMpegts)push('mpegts');
+    push('native');
+    push('html');
+    return stages;
+  }
+  if(kind==='native'||kind==='audio'){
+    push('native');
+    if(canHls)push('hls');
+    push('html');
+    return stages;
+  }
+
+  let looksLikeEmbed=false;
+  try{
+    const p=new URL(u).pathname.toLowerCase();
+    looksLikeEmbed=/\.(html?|xhtml|shtml)$/.test(p)||/\/(embed|player|watch|frame|iframe)(\/|$)/.test(p);
+  }catch(_){}
+
+  if(looksLikeEmbed){
+    push('html');
+    if(canHls)push('hls');
+    if(canShaka)push('shaka');
+    if(canMpegts)push('mpegts');
+    push('native');
+  }else{
+    if(canHls)push('hls');
+    if(canShaka)push('shaka');
+    if(canMpegts)push('mpegts');
+    push('native');
+    push('html');
+  }
+  return stages;
+};
+
+const fmtSec=s=>{
+  s=Math.max(0,Math.floor(Number.isFinite(s)?s:0));
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+  if(h>0)return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+};
+const syncClock=()=>{
+  const v=$('goalcast-video'),curEl=$('gc-time-current'),totEl=$('gc-time-total'),fillEl=$('gc-scrubber-fill');
+  if(!v||!curEl)return;
+  const isVod=Number.isFinite(v.duration)&&v.duration>0&&isFinite(v.duration);
+  if(isVod){
+    const cur=Number.isFinite(v.currentTime)?v.currentTime:0;
+    curEl.textContent=fmtSec(cur);
+    totEl.textContent=fmtSec(v.duration);
+    if(fillEl)fillEl.style.width=Math.min(100,Math.max(0,(cur/v.duration)*100))+'%';
+  }else{
+    const elapsed=streamStartTime?Math.max(0,(Date.now()-streamStartTime)/1000):0;
+    const cur=Number.isFinite(v.currentTime)&&v.currentTime>0?v.currentTime:elapsed;
+    curEl.textContent=fmtSec(cur);
+    totEl.textContent='LIVE';
+    if(fillEl)fillEl.style.width='100%';
+  }
+};
+const startClock=()=>{stopClock();syncClock();clockTimer=setInterval(syncClock,500)};
+const stopClock=()=>{if(clockTimer){clearInterval(clockTimer);clockTimer=null}};
+const setTimeVisible=vis=>{const wrap=$('gc-timeline-wrap');if(wrap)wrap.classList.toggle('gc-time-hidden',!vis)};
+const scheduleTimeAutoHide=()=>{
+  clearTimeout(timeHideTimer);
+  setTimeVisible(true);
+  timeHideTimer=setTimeout(()=>{
+    if($('internal-player-modal')?.classList.contains('active')&&!popoverMode)setTimeVisible(false);
+  },3000);
+};
+const syncRotation=()=>{
+  const m=$('internal-player-modal');
+  if(!m.classList.contains('active'))return;
+  if(isTvEnvironment()){manualLandscape=false;m.classList.remove('gc-force-rotate');return}
+  const shouldRotate=manualLandscape||(window.innerHeight>window.innerWidth);
+  m.classList.toggle('gc-force-rotate',shouldRotate);
+};
+const enterFullscreen=()=>{
+  const m=$('internal-player-modal');
+  syncRotation();
+  try{if(!document.fullscreenElement&&m.requestFullscreen)m.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
+  try{if(!isTvEnvironment()&&screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
+};
+const exitFullscreen=()=>{
+  manualLandscape=false;
+  $('internal-player-modal').classList.remove('gc-force-rotate');
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
+  try{if(screen.orientation?.unlock)screen.orientation.unlock()}catch(e){}
+};
+const syncFullscreenBtn=()=>{$('gc-pip-btn')?.classList.toggle('is-active',Boolean(manualLandscape||$('internal-player-modal')?.classList.contains('gc-force-rotate')))};
+const toggleRotateOrientation=()=>{
+  const m=$('internal-player-modal'),v=$('goalcast-video');
+  if(!m.classList.contains('active'))return;
+  const currentlyRotated=m.classList.contains('gc-force-rotate');
+  manualLandscape=!currentlyRotated;
+  v.style.backgroundColor='#000';
+  if(manualLandscape){
+    m.classList.add('gc-force-rotate');
+    try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
+  }else{
+    m.classList.remove('gc-force-rotate');
+    try{if(screen.orientation?.lock)screen.orientation.lock('portrait').catch(()=>{if(screen.orientation?.unlock)screen.orientation.unlock()})}catch(e){}
+  }
+  syncFullscreenBtn();
+};
+const togglePlayerFullscreen=()=>{document.fullscreenElement?exitFullscreen():enterFullscreen();setTimeout(syncFullscreenBtn,80)};
+const closePopover=()=>{
+  popoverMode=null;
+  const p=$('gc-popover');
+  p.classList.remove('open');
+  p.innerHTML='';
+  $('gc-settings-btn').classList.remove('is-active');
+  $('gc-speed-btn').classList.remove('is-active');
+};
+const showControls=()=>{
+  const m=$('internal-player-modal');
+  if(!m.classList.contains('active'))return;
+  m.classList.add('gc-controls-visible');
+  scheduleTimeAutoHide();
+  clearTimeout(hideTimer);
+  if(!m.classList.contains('gc-has-error')&&!popoverMode){
+    hideTimer=setTimeout(()=>{
+      m.classList.remove('gc-controls-visible');
+      setTimeVisible(false);
+    },3000);
+  }
+};
+const hideControlsNow=()=>{
+  const m=$('internal-player-modal');
+  clearTimeout(hideTimer);
+  clearTimeout(timeHideTimer);
+  closePopover();
+  m.classList.remove('gc-controls-visible');
+  setTimeVisible(false);
+};
+const updatePlayIcon=p=>{$('gc-play-icon').innerHTML=p?'<polygon points="6 4 20 12 6 20 6 4"></polygon>':'<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>'};
+const updateMuteIcon=mu=>{$('gc-mute-icon').innerHTML=mu?'<path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="17" y1="9" x2="23" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>':'<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>'};
+
+const safePlay=async v=>{
+  try{
+    await v.play();
+    return true;
+  }catch(err){
+    if(err&&err.name==='NotAllowedError'&&!v.muted){
+      try{
+        v.muted=true;
+        updateMuteIcon(true);
+        await v.play();
+        return true;
+      }catch(_){
+        return false;
+      }
+    }
+    return false;
+  }
+};
+
+const clearAllTimers=()=>{
+  clearTimeout(hideTimer);clearTimeout(timeHideTimer);clearTimeout(stageTimeoutTimer);
+  clearTimeout(audioOnlyTimer);clearTimeout(htmlCheckTimer);clearInterval(stallWatchTimer);
+  stopClock();
+};
+
+const showError=(t,msg)=>{
+  clearAllTimers();
+  const m=$('internal-player-modal');
+  setTimeVisible(true);
+  $('player-error-title').textContent=t;
+  $('player-error-message').textContent=msg;
+  $('player-loader').style.display='none';
+  $('player-error').style.display='flex';
+  m.classList.add('gc-has-error','gc-controls-visible');
+};
+
+const destroyEngineInstances=()=>{
+  if(activeProbeController){try{activeProbeController.abort()}catch(_){}activeProbeController=null}
+  if(hlsInst){try{hlsInst.destroy()}catch(e){}hlsInst=null}
+  if(mpegtsInst){try{mpegtsInst.pause();mpegtsInst.unload();mpegtsInst.detachMediaElement();mpegtsInst.destroy()}catch(e){}mpegtsInst=null}
+  if(shakaInst){try{shakaInst.destroy()}catch(e){}shakaInst=null}
+  const frame=$('goalcast-html-frame');
+  if(frame){frame.onload=null;frame.onerror=null;frame.src='about:blank'}
+  $('internal-player-modal').classList.remove('gc-html-mode');
+};
+
+const destroyPlayers=()=>{
+  clearTimeout(stageTimeoutTimer);clearTimeout(audioOnlyTimer);clearTimeout(htmlCheckTimer);
+  clearInterval(stallWatchTimer);stopClock();
+  destroyEngineInstances();
+};
+
+function closeInternalPlayer(fromPopstate=false){
+  activeLoadId++;
+  clearTimeout(hideTimer);clearTimeout(timeHideTimer);destroyPlayers();closePopover();
+  const m=$('internal-player-modal'),v=$('goalcast-video');
+  v.onplaying=v.onloadedmetadata=v.oncanplay=v.onloadeddata=v.ontimeupdate=v.onwaiting=v.onstalled=v.onerror=null;
+  v.pause();v.removeAttribute('src');v.load();
+  m.classList.remove('active','gc-controls-visible','gc-has-error','gc-force-rotate','gc-html-mode');
+  document.body.classList.remove('player-open');
+  exitFullscreen();
+  if(pushedPlayerState&&!fromPopstate){
+    pushedPlayerState=false;
+    try{window.history.back()}catch(e){}
+  }else{
+    pushedPlayerState=false;
+  }
+}
+
+function launchHtmlEmbed(streamUrl,loadId,onReady,onBlocked){
+  const frame=$('goalcast-html-frame');
+  const m=$('internal-player-modal');
+  m.classList.add('gc-html-mode');
+  let settled=false;
+  const finishReady=()=>{
+    if(settled||loadId!==activeLoadId)return;
+    settled=true;
+    clearTimeout(htmlCheckTimer);
+    onReady();
+  };
+  const finishBlocked=()=>{
+    if(settled||loadId!==activeLoadId)return;
+    settled=true;
+    clearTimeout(htmlCheckTimer);
+    onBlocked();
+  };
+  frame.onload=()=>{
+    if(loadId!==activeLoadId)return;
+    try{
+      const doc=frame.contentDocument;
+      if(doc&&doc.body&&doc.body.innerHTML.trim()===''){
+        finishBlocked();
+        return;
+      }
+    }catch(_){}
+    finishReady();
+  };
+  frame.onerror=finishBlocked;
+  htmlCheckTimer=setTimeout(()=>{
+    if(loadId!==activeLoadId)return;
+    try{
+      const doc=frame.contentDocument;
+      if(doc&&(!doc.body||doc.body.innerHTML.trim()==='')){
+        finishBlocked();
+        return;
+      }
+    }catch(_){}
+    finishReady();
+  },2000);
+  frame.src=streamUrl;
+}
+
+async function openInternalPlayer(url,name){
+  const loadId=++activeLoadId;
+  closePopover();
+  const streamUrl=normalizeStreamInput(url);
+  activeStream={url:streamUrl,name:name||'البث المباشر'};
+  const titleEl=$('gc-player-title');
+  if(titleEl)titleEl.textContent=activeStream.name;
+
+  const m=$('internal-player-modal'),v=$('goalcast-video'),loader=$('player-loader');
+  if(!pushedPlayerState&&window.history?.pushState){try{window.history.pushState({gcPlayer:true},'');pushedPlayerState=true}catch(e){}}
+  document.body.classList.add('player-open');
+  $('player-error').style.display='none';
+  streamStartTime=Date.now();
+  lastProgressTime=Date.now();
+  lastObservedCurrentTime=-1;
+  lastStallTime=0;
+  stallCount=0;
+  currentIsAudioOnly=false;
+  $('gc-time-current').textContent='00:00';
+  $('gc-time-total').textContent='LIVE';
+  m.classList.remove('gc-has-error','gc-html-mode');
+  v.style.backgroundColor='#000';
+  v.removeAttribute('crossorigin');
+  v.playbackRate=1;
+  loader.style.display='flex';
+  m.classList.add('active','gc-controls-visible');
+  showControls();enterFullscreen();syncFullscreenBtn();destroyPlayers();startClock();
+  v.onplaying=v.onloadedmetadata=v.oncanplay=v.onloadeddata=v.ontimeupdate=v.onwaiting=v.onstalled=v.onerror=null;
+  v.pause();v.removeAttribute('src');v.load();
+
+  if(!streamUrl)return showError('رابط البث غير مضاف','أضف رابط بث مباشر لهذه المباراة.');
+
+  let effectiveUrl=streamUrl;
+  let detectedKind=classifyByUrl(effectiveUrl);
+
+  if(detectedKind==='ambiguous'){
+    const probed=await probeStream(effectiveUrl,loadId);
+    if(loadId!==activeLoadId||!m.classList.contains('active'))return;
+    if(probed){
+      detectedKind=probed.kind;
+      if(probed.resolvedUrl)effectiveUrl=probed.resolvedUrl;
+    }
+  }
+
+  currentIsAudioOnly=(detectedKind==='audio');
+  const mpegtsType=detectedKind==='flv'?'flv':(detectedKind==='m2ts'?'m2ts':'mpegts');
+  const stages=buildStages(effectiveUrl,detectedKind);
+  const profile=getBufferProfile();
+
+  let isFirstFrameShown=false,stageIndex=0,currentStageToken=0,recoveringStall=false;
+  let hlsNetRetries=0,hlsMediaRetries=0,mpegtsRetries=0,shakaRetries=0;
+
+  const markReady=()=>{
+    if(loadId!==activeLoadId)return;
+    clearTimeout(stageTimeoutTimer);
+    if(!isFirstFrameShown){
+      isFirstFrameShown=true;
+      loader.style.display='none';
+    }
+    lastProgressTime=Date.now();
+  };
+
+  const getBufferedAhead=()=>{
+    try{
+      const ct=v.currentTime||0;
+      for(let i=0;i<v.buffered.length;i++){
+        if(v.buffered.start(i)<=ct+0.5&&v.buffered.end(i)>=ct){
+          return Math.max(0,v.buffered.end(i)-ct);
+        }
+      }
+    }catch(_){}
+    return 0;
+  };
+
+  const kickPlayback=()=>{
+    if(loadId!==activeLoadId||!m.classList.contains('active')||v.paused)return;
+    try{
+      if(hlsInst){
+        const isLive=!Number.isFinite(v.duration)||v.duration===Infinity;
+        hlsInst.startLoad(isLive?-1:Math.max(0,(v.currentTime||0)-0.5));
+      }else if(mpegtsInst){
+        mpegtsInst.play();
+      }
+      safePlay(v);
+    }catch(_){}
+  };
+
+  const armStageTimeout=(ms,token)=>{
+    clearTimeout(stageTimeoutTimer);
+    stageTimeoutTimer=setTimeout(()=>{
+      if(loadId===activeLoadId&&token===currentStageToken&&!isFirstFrameShown&&m.classList.contains('active')){
+        runNextStage();
+      }
+    },ms);
+  };
+
+  const advanceStage=token=>{
+    if(loadId!==activeLoadId||token!==currentStageToken)return;
+    runNextStage();
+  };
+
+  const runNextStage=()=>{
+    if(loadId!==activeLoadId||!m.classList.contains('active'))return;
+    const token=++currentStageToken;
+    clearTimeout(stageTimeoutTimer);
+    clearTimeout(audioOnlyTimer);
+    clearTimeout(htmlCheckTimer);
+    if(stageIndex>=stages.length){
+      showError('تعذر تشغيل البث','الرابط يمنع العرض داخل الصفحة أو متوقف حالياً.');
+      return;
+    }
+
+    const mode=stages[stageIndex++];
+    destroyEngineInstances();
+    v.pause();v.removeAttribute('src');v.load();
+
+    if(mode==='html'){
+      armStageTimeout(8000,token);
+      launchHtmlEmbed(effectiveUrl,loadId,markReady,()=>advanceStage(token));
+      return;
+    }
+
+    m.classList.remove('gc-html-mode');
+    armStageTimeout(6500,token);
+
+    if(mode==='shaka'){
+      try{
+        if(!shakaPolyfilled&&shaka.polyfill){shaka.polyfill.installAll();shakaPolyfilled=true}
+        shakaInst=new shaka.Player();
+        shakaInst.configure({
+          streaming:{
+            bufferingGoal:profile.shakaGoal,
+            rebufferingGoal:profile.shakaRebuffer,
+            bufferBehind:profile.shakaBehind,
+            stallEnabled:true,
+            stallThreshold:1,
+            stallSkip:0.15,
+            ignoreTextStreamFailures:true,
+            retryParameters:{maxAttempts:6,baseDelay:300,backoffFactor:1.5,fuzzFactor:0.3,timeout:15000}
+          },
+          manifest:{
+            retryParameters:{maxAttempts:5,baseDelay:300,backoffFactor:1.5,fuzzFactor:0.3,timeout:12000}
+          },
+          abr:{enabled:true,defaultBandwidthEstimate:2500000}
+        });
+        shakaInst.addEventListener('error',ev=>{
+          if(loadId!==activeLoadId||token!==currentStageToken||!shakaInst)return;
+          const err=ev?.detail;
+          if(err&&err.severity===shaka.util.Error.Severity.CRITICAL){
+            if(isFirstFrameShown&&shakaRetries<2){
+              shakaRetries++;
+              shakaInst.load(effectiveUrl).then(()=>safePlay(v)).catch(()=>advanceStage(token));
+            }else{
+              advanceStage(token);
+            }
+          }
+        });
+        shakaInst.attach(v).then(()=>{
+          if(loadId!==activeLoadId||token!==currentStageToken||!shakaInst)return;
+          return shakaInst.load(effectiveUrl);
+        }).then(()=>{
+          if(loadId!==activeLoadId||token!==currentStageToken||!shakaInst)return;
+          return safePlay(v).then(ok=>{
+            markReady();
+            updatePlayIcon(!ok);
+          });
+        }).catch(()=>{
+          advanceStage(token);
+        });
+      }catch(_){
+        advanceStage(token);
+      }
+      return;
+    }
+
+    if(mode==='hls'){
+      hlsNetRetries=0;
+      hlsMediaRetries=0;
+      hlsInst=new Hls({
+        enableWorker:window.location.protocol!=='file:',
+        lowLatencyMode:getBufferMode()==='fast',
+        startLevel:-1,
+        autoStartLoad:true,
+        capLevelToPlayerSize:false,
+        startFragPrefetch:true,
+        abrBandWidthFactor:0.9,
+        abrBandWidthUpFactor:0.75,
+        abrEwmaDefaultEstimate:2000000,
+        maxBufferLength:profile.hlsMaxBuffer,
+        maxMaxBufferLength:profile.hlsMaxMaxBuffer,
+        maxBufferSize:profile.hlsMaxSize,
+        backBufferLength:profile.hlsBackBuffer,
+        maxBufferHole:0.8,
+        highBufferWatchdogPeriod:2,
+        nudgeOffset:0.25,
+        nudgeMaxRetry:12,
+        liveSyncDurationCount:profile.liveSync,
+        liveMaxLatencyDurationCount:profile.liveMaxLatency,
+        enableSoftwareAES:true,
+        manifestLoadingTimeOut:12000,
+        manifestLoadingMaxRetry:8,
+        manifestLoadingRetryDelay:250,
+        levelLoadingTimeOut:12000,
+        levelLoadingMaxRetry:10,
+        levelLoadingRetryDelay:250,
+        fragLoadingTimeOut:15000,
+        fragLoadingMaxRetry:12,
+        fragLoadingRetryDelay:250
+      });
+      hlsInst.loadSource(effectiveUrl);
+      hlsInst.attachMedia(v);
+      hlsInst.on(Hls.Events.MANIFEST_PARSED,()=>{
+        if(loadId!==activeLoadId||token!==currentStageToken||!hlsInst)return;
+        safePlay(v).then(ok=>{
+          markReady();
+          updatePlayIcon(!ok);
+        });
+      });
+      hlsInst.on(Hls.Events.ERROR,(_,d)=>{
+        if(loadId!==activeLoadId||token!==currentStageToken||!hlsInst||!d.fatal)return;
+        if(d.type===Hls.ErrorTypes.MEDIA_ERROR){
+          if(hlsMediaRetries<3){
+            hlsMediaRetries++;
+            try{
+              if(hlsMediaRetries===2)hlsInst.swapAudioCodec();
+              hlsInst.recoverMediaError();
+            }catch(_){advanceStage(token)}
+          }else{
+            advanceStage(token);
+          }
+        }else if(d.type===Hls.ErrorTypes.NETWORK_ERROR){
+          if(isFirstFrameShown&&hlsNetRetries<4){
+            hlsNetRetries++;
+            setTimeout(()=>{if(loadId===activeLoadId&&token===currentStageToken&&hlsInst)hlsInst.startLoad()},400*hlsNetRetries);
+          }else if(stageIndex<stages.length){
+            advanceStage(token);
+          }else if(hlsNetRetries<6){
+            hlsNetRetries++;
+            setTimeout(()=>{if(loadId===activeLoadId&&token===currentStageToken&&hlsInst)hlsInst.startLoad()},600);
+          }else{
+            advanceStage(token);
+          }
+        }else{
+          advanceStage(token);
+        }
+      });
+      return;
+    }
+
+    if(mode==='mpegts'){
+      mpegtsRetries=0;
+      const startMpegts=()=>{
+        if(loadId!==activeLoadId||token!==currentStageToken)return;
+        try{
+          mpegtsInst=mpegts.createPlayer({
+            type:mpegtsType,
+            isLive:true,
+            url:effectiveUrl,
+            cors:true
+          },{
+            enableWorker:window.location.protocol!=='file:',
+            enableStashBuffer:true,
+            stashInitialSize:profile.stashKb,
+            lazyLoad:false,
+            autoCleanupSourceBuffer:true,
+            autoCleanupMaxBackwardDuration:30,
+            autoCleanupMinBackwardDuration:15,
+            fixAudioTimestampGap:true,
+            liveBufferLatencyChasing:false
+          });
+          mpegtsInst.attachMediaElement(v);
+          mpegtsInst.load();
+          const p=mpegtsInst.play();
+          if(p&&p.then){
+            p.then(()=>{
+              if(loadId!==activeLoadId||token!==currentStageToken)return;
+              markReady();updatePlayIcon(false);
+            }).catch(async err=>{
+              if(loadId!==activeLoadId||token!==currentStageToken)return;
+              if(err&&err.name==='NotAllowedError'){
+                const ok=await safePlay(v);
+                if(ok){markReady();updatePlayIcon(false);return}
+              }
+              advanceStage(token);
+            });
+          }
+          mpegtsInst.on(mpegts.Events.ERROR,()=>{
+            if(loadId!==activeLoadId||token!==currentStageToken)return;
+            if(isFirstFrameShown&&mpegtsRetries<2){
+              mpegtsRetries++;
+              try{mpegtsInst.pause();mpegtsInst.unload();mpegtsInst.detachMediaElement();mpegtsInst.destroy()}catch(_){}
+              mpegtsInst=null;
+              setTimeout(startMpegts,700);
+            }else{
+              advanceStage(token);
+            }
+          });
+        }catch(_){
+          advanceStage(token);
+        }
+      };
+      startMpegts();
+      return;
+    }
+
+    v.removeAttribute('crossorigin');
+    v.src=effectiveUrl;
+    v.load();
+    safePlay(v).then(ok=>{
+      if(loadId!==activeLoadId||token!==currentStageToken)return;
+      if(ok){
+        markReady();
+        updatePlayIcon(false);
+      }else{
+        advanceStage(token);
+      }
+    });
+  };
+
+  const recoverFromStall=()=>{
+    if(loadId!==activeLoadId||recoveringStall||!m.classList.contains('active')||m.classList.contains('gc-html-mode')||v.paused)return;
+    const now=Date.now();
+    if(now-lastStallTime>20000)stallCount=0;
+    lastStallTime=now;
+    recoveringStall=true;
+    stallCount++;
+    if(stallCount>=4){
+      recoveringStall=false;
+      runNextStage();
+      return;
+    }
+    kickPlayback();
+    setTimeout(()=>{recoveringStall=false},3000);
+  };
+
+  const scheduleVideoCheck=()=>{
+    if(currentIsAudioOnly)return;
+    clearTimeout(audioOnlyTimer);
+    audioOnlyTimer=setTimeout(()=>{
+      if(loadId===activeLoadId&&m.classList.contains('active')&&!m.classList.contains('gc-html-mode')&&!v.paused&&v.videoWidth===0){
+        runNextStage();
+      }
+    },2500);
+  };
+
+  v.onplaying=()=>{
+    if(loadId!==activeLoadId)return;
+    markReady();updatePlayIcon(false);
+    if(v.videoWidth===0)scheduleVideoCheck();
+  };
+  v.onloadedmetadata=()=>{
+    if(loadId!==activeLoadId)return;
+    if(v.videoWidth>0||currentIsAudioOnly)markReady();
+    else scheduleVideoCheck();
+  };
+  v.oncanplay=()=>{if(loadId===activeLoadId)markReady()};
+  v.onloadeddata=()=>{if(loadId===activeLoadId)markReady()};
+  v.ontimeupdate=()=>{
+    if(loadId!==activeLoadId)return;
+    lastProgressTime=Date.now();
+    syncClock();
+  };
+  v.onwaiting=()=>{if(loadId===activeLoadId&&isFirstFrameShown&&!v.paused&&getBufferedAhead()<0.3)recoverFromStall()};
+  v.onstalled=()=>{if(loadId===activeLoadId&&isFirstFrameShown&&!v.paused&&getBufferedAhead()<0.3)recoverFromStall()};
+  v.onerror=()=>{if(loadId===activeLoadId&&!isFirstFrameShown)runNextStage()};
+
+  stallWatchTimer=setInterval(()=>{
+    if(loadId!==activeLoadId||!m.classList.contains('active')||m.classList.contains('gc-html-mode')||v.paused)return;
+    const now=Date.now();
+    const ct=v.currentTime||0;
+    if(Math.abs(ct-lastObservedCurrentTime)>0.05){
+      lastObservedCurrentTime=ct;
+      lastProgressTime=now;
+      if(now-lastStallTime>15000)stallCount=0;
+    }else if(isFirstFrameShown&&now-lastProgressTime>6000){
+      lastProgressTime=now;
+      recoverFromStall();
+    }
+  },2000);
+
+  runNextStage();
+}
+
+function openPopover(mode,btn){
+  const p=$('gc-popover');
+  if(popoverMode===mode){closePopover();return}
+  closePopover();
+  popoverMode=mode;
+  btn.classList.add('is-active');
+  p.innerHTML='';
+
+  const addOption=(text,isActive,onClick)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='gc-pop-option'+(isActive?' active':'');
+    b.textContent=text;
+    b.onclick=e=>{e.stopPropagation();onClick()};
+    p.appendChild(b);
+  };
+
+  if(mode==='speed'){
+    [0.75,1,1.25,1.5,2].forEach(sp=>{
+      addOption(sp+'x',$('goalcast-video').playbackRate===sp,()=>{
+        $('goalcast-video').playbackRate=sp;
+        closePopover();
+        showControls();
+      });
+    });
+  }else if(mode==='settings'){
+    addOption('تحديث البث',false,()=>{
+      closePopover();
+      if(activeStream.url)PROBE_CACHE.delete(activeStream.url);
+      openInternalPlayer(activeStream.url,activeStream.name);
+    });
+    addOption('فتح خارجي',false,()=>{
+      closePopover();
+      if(activeStream.url)window.open(activeStream.url,'_blank','noopener,noreferrer');
+    });
+    addOption('إظهار الوقت',false,()=>{
+      closePopover();
+      setTimeVisible(true);
+      scheduleTimeAutoHide();
+      showControls();
+    });
+    const curBuf=getBufferMode();
+    addOption(curBuf==='high'?'بفر عالي ✓':'بفر عالي',curBuf==='high',()=>{
+      if(curBuf!=='high'){
+        setBufferMode('high');
+        closePopover();
+        openInternalPlayer(activeStream.url,activeStream.name);
+      }else{closePopover();showControls()}
+    });
+    addOption(curBuf==='fast'?'بث سريع ✓':'بث سريع',curBuf==='fast',()=>{
+      if(curBuf!=='fast'){
+        setBufferMode('fast');
+        closePopover();
+        openInternalPlayer(activeStream.url,activeStream.name);
+      }else{closePopover();showControls()}
+    });
+
+    if(hlsInst&&hlsInst.levels&&hlsInst.levels.length>1){
+      const curLvl=hlsInst.currentLevel;
+      addOption('جودة: تلقائي',curLvl===-1,()=>{
+        hlsInst.currentLevel=-1;
+        closePopover();
+        showControls();
+      });
+      const seenH=new Set();
+      hlsInst.levels.map((lv,idx)=>({h:lv.height||0,idx})).sort((a,b)=>b.h-a.h).forEach(item=>{
+        if(!item.h||seenH.has(item.h))return;
+        seenH.add(item.h);
+        addOption(item.h+'p',curLvl===item.idx,()=>{
+          hlsInst.currentLevel=item.idx;
+          closePopover();
+          showControls();
+        });
+      });
+    }else if(shakaInst&&shakaInst.getVariantTracks){
+      const tracks=shakaInst.getVariantTracks().filter(t=>t.height);
+      if(tracks.length>1){
+        const abrOn=shakaInst.getConfiguration().abr.enabled;
+        addOption('جودة: تلقائي',abrOn,()=>{
+          shakaInst.configure({abr:{enabled:true}});
+          closePopover();
+          showControls();
+        });
+        const seenH=new Set();
+        tracks.sort((a,b)=>(b.height||0)-(a.height||0)).forEach(t=>{
+          if(seenH.has(t.height))return;
+          seenH.add(t.height);
+          addOption(t.height+'p',!abrOn&&t.active,()=>{
+            shakaInst.configure({abr:{enabled:false}});
+            shakaInst.selectVariantTrack(t,true);
+            closePopover();
+            showControls();
+          });
+        });
+      }
+    }
+  }
+  p.classList.add('open');
+  showControls();
+}
+
+function bindPlayerEvents(){
+  const modal=$('internal-player-modal'),video=$('goalcast-video'),matchesContainer=$('matchesContainer');
+  if(matchesContainer){
+    matchesContainer.addEventListener('click',e=>{
+      const card=e.target.closest('.match-card');
+      if(!card)return;
+      openInternalPlayer(card.dataset.url||'',card.dataset.title||'');
+    });
+    matchesContainer.addEventListener('keydown',e=>{
+      if(e.key!=='Enter'&&e.key!==' ')return;
+      const card=e.target.closest('.match-card');
+      if(!card)return;
+      e.preventDefault();
+      openInternalPlayer(card.dataset.url||'',card.dataset.title||'');
+    });
+  }
+
+  modal.addEventListener('click',e=>{
+    if(e.target.closest('.gc-bottom-dock,.gc-top-back-wrap,.gc-mini-popover,#player-error'))return;
+    if(popoverMode){closePopover();return}
+    if(modal.classList.contains('gc-controls-visible')){
+      hideControlsNow();
+    }else{
+      showControls();
+    }
+  });
+  $('gc-open-ext-btn').addEventListener('click',e=>{
+    e.stopPropagation();
+    if(activeStream.url)window.open(activeStream.url,'_blank','noopener,noreferrer');
+  });
+  $('gc-top-back-btn').addEventListener('click',e=>{e.stopPropagation();closeInternalPlayer(false)});
+  $('gc-player-title').addEventListener('click',e=>{
+    e.stopPropagation();
+    openPopover('settings',$('gc-settings-btn'));
+  });
+  $('gc-play').addEventListener('click',e=>{
+    e.stopPropagation();
+    if(video.paused){safePlay(video).then(ok=>updatePlayIcon(!ok))}
+    else{video.pause();updatePlayIcon(true)}
+    showControls();
+  });
+  $('gc-rew-10').addEventListener('click',e=>{
+    e.stopPropagation();
+    try{
+      if(Number.isFinite(video.currentTime)){
+        const minSeek=(video.seekable&&video.seekable.length)?video.seekable.start(0):0;
+        video.currentTime=Math.max(minSeek,video.currentTime-10);
+      }
+    }catch(_){}
+    showControls();
+  });
+  $('gc-fwd-10').addEventListener('click',e=>{
+    e.stopPropagation();
+    try{
+      if(Number.isFinite(video.currentTime)){
+        const maxSeek=(video.seekable&&video.seekable.length)?video.seekable.end(video.seekable.length-1):(Number.isFinite(video.duration)?video.duration:video.currentTime+10);
+        video.currentTime=Math.min(maxSeek,video.currentTime+10);
+      }
+    }catch(_){}
+    showControls();
+  });
+  $('gc-link-btn').addEventListener('click',e=>{
+    e.stopPropagation();
+    if(activeStream.url)PROBE_CACHE.delete(activeStream.url);
+    openInternalPlayer(activeStream.url,activeStream.name);
+  });
+  $('gc-cast-btn').addEventListener('click',e=>{
+    e.stopPropagation();
+    try{if(video.remote?.prompt)video.remote.prompt().catch(()=>{})}catch(_){}
+    showControls();
+  });
+  $('gc-mute-btn').addEventListener('click',e=>{
+    e.stopPropagation();
+    video.muted=!video.muted;
+    updateMuteIcon(video.muted);
+    showControls();
+  });
+  $('gc-settings-btn').addEventListener('click',e=>{e.stopPropagation();openPopover('settings',$('gc-settings-btn'))});
+  $('gc-speed-btn').addEventListener('click',e=>{e.stopPropagation();openPopover('speed',$('gc-speed-btn'))});
+  $('gc-fit-btn').addEventListener('click',e=>{
+    e.stopPropagation();
+    video.classList.toggle('fit-stretch');
+    $('gc-fit-btn').classList.toggle('is-active',video.classList.contains('fit-stretch'));
+    showControls();
+  });
+  $('gc-fullscreen-btn').addEventListener('click',e=>{e.stopPropagation();togglePlayerFullscreen();showControls()});
+  $('gc-pip-btn').addEventListener('click',e=>{e.stopPropagation();toggleRotateOrientation();showControls()});
+  $('gc-scrubber').addEventListener('click',e=>{
+    e.stopPropagation();
+    if(Number.isFinite(video.duration)&&video.duration>0&&isFinite(video.duration)){
+      const rect=$('gc-scrubber').getBoundingClientRect();
+      const ratio=Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width));
+      video.currentTime=ratio*video.duration;
+      syncClock();
+    }
+    showControls();
+  });
+
+  document.addEventListener('keydown',e=>{
+    if(!modal.classList.contains('active'))return;
+    if(e.key==='Escape'){
+      e.preventDefault();
+      if(popoverMode)closePopover();
+      else closeInternalPlayer(false);
+      return;
+    }
+    if(modal.classList.contains('gc-html-mode'))return;
+    if(e.key===' '||e.key==='k'||e.key==='K'){
+      e.preventDefault();
+      if(video.paused){safePlay(video).then(ok=>updatePlayIcon(!ok))}
+      else{video.pause();updatePlayIcon(true)}
+      showControls();
+    }else if(e.key==='m'||e.key==='M'){
+      video.muted=!video.muted;
+      updateMuteIcon(video.muted);
+      showControls();
+    }else if(e.key==='f'||e.key==='F'){
+      togglePlayerFullscreen();
+      showControls();
+    }else if(e.key==='ArrowLeft'){
+      try{if(Number.isFinite(video.currentTime))video.currentTime=Math.max(0,video.currentTime-10)}catch(_){}
+      showControls();
+    }else if(e.key==='ArrowRight'){
+      try{
+        if(Number.isFinite(video.currentTime)){
+          const maxSeek=(video.seekable&&video.seekable.length)?video.seekable.end(video.seekable.length-1):(Number.isFinite(video.duration)?video.duration:video.currentTime+10);
+          video.currentTime=Math.min(maxSeek,video.currentTime+10);
+        }
+      }catch(_){}
+      showControls();
+    }
+  });
+
+  window.addEventListener('online',()=>{
+    if(modal.classList.contains('active')&&!modal.classList.contains('gc-html-mode')){
+      if(hlsInst)try{hlsInst.startLoad()}catch(_){}
+      if(!video.paused)safePlay(video);
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&modal.classList.contains('active')&&!modal.classList.contains('gc-html-mode')&&!video.paused){
+      safePlay(video);
+    }
+  });
+  window.addEventListener('popstate',()=>{if(modal.classList.contains('active'))closeInternalPlayer(true)});
+  window.addEventListener('resize',syncRotation);
+  document.addEventListener('fullscreenchange',syncFullscreenBtn);
+}
+
+preconnectScheduleDomains();
+renderMatches();
+bindPlayerEvents();
+</script>
+</body>
+</html>
