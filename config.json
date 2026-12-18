@@ -1,0 +1,345 @@
+{
+  "moviesUrl": "https://movies-popcorn.com/movies",
+  "updatedAt": "2026-12-18T15:36:15.007Z",
+  "categories": [
+    {
+      "id": "bein-hd",
+      "name": "beIN Sports | HD",
+      "icon": "https://h.top4top.io/p_3981g9lq81.jpg"
+    },
+    {
+      "id": "bein-sd",
+      "name": "beIN Sports | SD",
+      "icon": "https://h.top4top.io/p_3981g9lq81.jpg"
+    },
+    {
+      "id": "abudhabi-hd",
+      "name": "AD Sports | HD",
+      "icon": "https://b.top4top.io/p_3983d0im01.jpg"
+    },
+    {
+      "id": "shahid-hd",
+      "name": "SHAHID | HD",
+      "icon": "https://i.ibb.co/hFc5zdCR/Picsart-26-12-03-13-14-53-182.png"
+    },
+    {
+      "id": "alfajer-hd",
+      "name": "AL Fajer | HD",
+      "icon": "https://b.top4top.io/p_3983uw6pi1.jpg"
+    },
+    {
+      "id": "alwan-hd",
+      "name": "ALwan | HD",
+      "icon": "https://b.top4top.io/p_3981miv7q1.jpg"
+    }
+  ],
+  "channels": [
+    {
+      "id": "bhd_1",
+      "catId": "bein-hd",
+      "name": "beIN Sport 1 HD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_1_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bsd_1",
+      "catId": "bein-sd",
+      "name": "beIN Sport 1 SD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_1_hd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bhd_2",
+      "catId": "bein-hd",
+      "name": "beIN Sport 2 HD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_2_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bsd_2",
+      "catId": "bein-sd",
+      "name": "beIN Sport 2 SD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_2_hd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bhd_3",
+      "catId": "bein-hd",
+      "name": "beIN Sport 3 HD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_3_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bsd_3",
+      "catId": "bein-sd",
+      "name": "beIN Sport 3 SD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_3_hd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bhd_4",
+      "catId": "bein-hd",
+      "name": "beIN Sport 4 HD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_4_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bsd_4",
+      "catId": "bein-sd",
+      "name": "beIN Sport 4 SD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_4_hd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bhd_5",
+      "catId": "bein-hd",
+      "name": "beIN Sport 5 HD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_5_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bsd_5",
+      "catId": "bein-sd",
+      "name": "beIN Sport 5 SD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_5_hd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bhd_6",
+      "catId": "bein-hd",
+      "name": "beIN Sport 6 HD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_6_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bsd_6",
+      "catId": "bein-sd",
+      "name": "beIN Sport 6 SD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_6_hd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bhd_7",
+      "catId": "bein-hd",
+      "name": "beIN Sport 7 HD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_7_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bsd_7",
+      "catId": "bein-sd",
+      "name": "beIN Sport 7 SD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_7_hd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bhd_8",
+      "catId": "bein-hd",
+      "name": "beIN Sport 8 HD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_8_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bsd_8",
+      "catId": "bein-sd",
+      "name": "beIN Sport 8 SD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_8_hd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bhd_9",
+      "catId": "bein-hd",
+      "name": "beIN Sport 9 HD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_9_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "bsd_9",
+      "catId": "bein-sd",
+      "name": "beIN Sport 9 SD",
+      "logo": "https://h.top4top.io/p_3981g9lq81.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/bein/bein_sport_9_hd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "ad_1",
+      "catId": "abudhabi-hd",
+      "name": "AD Sport 1 HD",
+      "logo": "https://b.top4top.io/p_3983d0im01.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/abudhabi/ad_sport_1_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "ad_2",
+      "catId": "abudhabi-hd",
+      "name": "AD Sport 2 HD",
+      "logo": "https://b.top4top.io/p_3983d0im01.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/abudhabi/ad_sport_2_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "ad_3",
+      "catId": "abudhabi-hd",
+      "name": "AD Sport 3 HD",
+      "logo": "https://b.top4top.io/p_3983d0im01.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/abudhabi/ad_sport_3_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "ad_4",
+      "catId": "abudhabi-hd",
+      "name": "AD Sport 4 HD",
+      "logo": "https://b.top4top.io/p_3983d0im01.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/abudhabi/ad_sport_4_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "ad_5",
+      "catId": "abudhabi-hd",
+      "name": "AD Sport 5 HD",
+      "logo": "https://b.top4top.io/p_3983d0im01.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/abudhabi/ad_sport_5_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "sh_1",
+      "catId": "shahid-hd",
+      "name": "SHAHID Sport 1 HD",
+      "logo": "https://i.ibb.co/hFc5zdCR/Picsart-26-12-03-13-14-53-182.png",
+      "url": "https://dummy-stream.goalcast.local/live/shahid/shahid_sport_1_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "sh_2",
+      "catId": "shahid-hd",
+      "name": "SHAHID Sport 2 HD",
+      "logo": "https://i.ibb.co/hFc5zdCR/Picsart-26-12-03-13-14-53-182.png",
+      "url": "https://dummy-stream.goalcast.local/live/shahid/shahid_sport_2_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "sh_3",
+      "catId": "shahid-hd",
+      "name": "SHAHID Sport 3 HD",
+      "logo": "https://i.ibb.co/hFc5zdCR/Picsart-26-12-03-13-14-53-182.png",
+      "url": "https://dummy-stream.goalcast.local/live/shahid/shahid_sport_3_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "sh_4",
+      "catId": "shahid-hd",
+      "name": "SHAHID Sport 4 HD",
+      "logo": "https://i.ibb.co/hFc5zdCR/Picsart-26-12-03-13-14-53-182.png",
+      "url": "https://dummy-stream.goalcast.local/live/shahid/shahid_sport_4_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "sh_5",
+      "catId": "shahid-hd",
+      "name": "SHAHID Sport 5 HD",
+      "logo": "https://i.ibb.co/hFc5zdCR/Picsart-26-12-03-13-14-53-182.png",
+      "url": "https://dummy-stream.goalcast.local/live/shahid/shahid_sport_5_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "fj_1",
+      "catId": "alfajer-hd",
+      "name": "AL Fajer Sport 1 HD",
+      "logo": "https://b.top4top.io/p_3983uw6pi1.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/alfajer/alfajer_sport_1_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "fj_2",
+      "catId": "alfajer-hd",
+      "name": "AL Fajer Sport 2 HD",
+      "logo": "https://b.top4top.io/p_3983uw6pi1.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/alfajer/alfajer_sport_2_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "fj_3",
+      "catId": "alfajer-hd",
+      "name": "AL Fajer Sport 3 HD",
+      "logo": "https://b.top4top.io/p_3983uw6pi1.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/alfajer/alfajer_sport_3_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "fj_4",
+      "catId": "alfajer-hd",
+      "name": "AL Fajer Sport 4 HD",
+      "logo": "https://b.top4top.io/p_3983uw6pi1.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/alfajer/alfajer_sport_4_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "fj_5",
+      "catId": "alfajer-hd",
+      "name": "AL Fajer Sport 5 HD",
+      "logo": "https://b.top4top.io/p_3983uw6pi1.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/alfajer/alfajer_sport_5_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "lw_1",
+      "catId": "alwan-hd",
+      "name": "ALwan Sport 1 HD",
+      "logo": "https://b.top4top.io/p_3981miv7q1.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/alwan/alwan_sport_1_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "lw_2",
+      "catId": "alwan-hd",
+      "name": "ALwan Sport 2 HD",
+      "logo": "https://b.top4top.io/p_3981miv7q1.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/alwan/alwan_sport_2_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "lw_3",
+      "catId": "alwan-hd",
+      "name": "ALwan Sport 3 HD",
+      "logo": "https://b.top4top.io/p_3981miv7q1.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/alwan/alwan_sport_3_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "lw_4",
+      "catId": "alwan-hd",
+      "name": "ALwan Sport 4 HD",
+      "logo": "https://b.top4top.io/p_3981miv7q1.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/alwan/alwan_sport_4_fhd/playlist.m3u8",
+      "backupUrl": ""
+    },
+    {
+      "id": "lw_5",
+      "catId": "alwan-hd",
+      "name": "ALwan Sport 5 HD",
+      "logo": "https://b.top4top.io/p_3981miv7q1.jpg",
+      "url": "https://dummy-stream.goalcast.local/live/alwan/alwan_sport_5_fhd/playlist.m3u8",
+      "backupUrl": ""
+    }
+  ],
+  "logs": [
+    "تم تحميل جميع الأقسام والقنوات الافتراضية"
+  ]
+}
